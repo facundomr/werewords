@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0e2c">
+  <title>Werewords casero</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="reglas.js" defer></script>
+  <script src="palabras.js" defer></script>
+  <script src="narracion.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-pantalla="inicio">
+  <main>
+    <!-- Inicio: cantidad de jugadores y opciones -->
+    <section id="pantalla-inicio" class="pantalla">
+      <header class="marca">
+        <div class="marca-luna" aria-hidden="true">🌕</div>
+        <h1>Werewords</h1>
+        <p>Edición casera</p>
+      </header>
+
+      <div class="panel">
+        <h2>¿Cuántos jugadores son?</h2>
+        <div class="contador">
+          <button type="button" id="menos" aria-label="Menos jugadores">−</button>
+          <output id="jugadores" aria-live="polite">6</output>
+          <button type="button" id="mas" aria-label="Más jugadores">+</button>
+        </div>
+        <p class="destacado" id="resumen-lobos"></p>
+        <ul class="mazo" id="mazo-inicio"></ul>
+        <p class="nota centrada">Se usan <strong id="total-cartas"></strong> cartas: una más que jugadores.</p>
+      </div>
+
+      <details class="panel opciones">
+        <summary>⚙️ Opciones</summary>
+        <label>Tiempo para adivinar
+          <select id="op-minutos">
+            <option value="2">2 minutos</option>
+            <option value="3">3 minutos</option>
+            <option value="4">4 minutos (oficial)</option>
+            <option value="5">5 minutos</option>
+            <option value="6">6 minutos</option>
+            <option value="8">8 minutos</option>
+          </select>
+        </label>
+        <label>Palabras para elegir
+          <select id="op-opciones">
+            <option value="2">2 (oficial)</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <label>Dificultad
+          <select id="op-dificultad">
+            <option value="facil">Fácil</option>
+            <option value="media">Media</option>
+            <option value="dificil">Difícil</option>
+            <option value="todas">Todas mezcladas</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="op-ambiente"> Sonido de viento durante la noche</label>
+        <button type="button" class="boton secundario" id="probar-sonido">🔊 Probar sonido</button>
+      </details>
+
+      <button type="button" class="boton principal" id="ir-reparto">Repartir cartas</button>
+      <nav class="enlaces">
+        <button type="button" class="enlace" data-abrir-reglas>📖 Reglas</button>
+        <a class="enlace" href="cartas.html" target="_blank">🖨️ Imprimir cartas y fichas</a>
+      </nav>
+    </section>
+
+    <!-- Reparto de cartas -->
+    <section id="pantalla-reparto" class="pantalla" hidden>
+      <button type="button" class="enlace volver" id="volver-inicio">← Volver</button>
+      <h2 class="titulo-pantalla">Preparen las cartas</h2>
+      <ol class="pasos">
+        <li>Separen estas <strong id="reparto-total"></strong> cartas:
+          <ul class="mazo" id="mazo-reparto"></ul>
+        </li>
+        <li>Mezclen y repartan <strong>una carta boca abajo a cada jugador</strong>. La que sobra va al centro de la mesa, también boca abajo.</li>
+        <li>Cada uno mira su carta <strong>en secreto</strong>.</li>
+        <li>Quien tenga el <strong>🎩 Alcalde</strong> la da vuelta, toma la carta del centro y la mira en secreto: <strong>ese es su rol</strong> (aldeano, vidente… ¡o lobo!).
+          <p class="nota">¿El Alcalde quedó en el centro? En la primera ronda, vuelvan a repartir. Si no, lo toma el jugador a la izquierda del alcalde anterior, que se queda con su carta como rol secreto.</p>
+        </li>
+        <li>El alcalde se queda con las fichas y deja este dispositivo a su alcance, donde todos lo puedan ver y escuchar.</li>
+      </ol>
+      <button type="button" class="boton principal" id="empezar-noche">🌙 Empezar la noche</button>
+    </section>
+
+    <!-- Noche: el narrador guía y se muestra la palabra -->
+    <section id="pantalla-noche" class="pantalla oscura" hidden>
+      <button type="button" class="salir" data-salir aria-label="Terminar partida">✕</button>
+
+      <div class="vista" data-vista="dormidos">
+        <div class="icono-grande luna-animada" aria-hidden="true">🌙</div>
+        <p class="estado">Ojos cerrados…</p>
+      </div>
+
+      <div class="vista" data-vista="eleccion" hidden>
+        <span class="rol-pill" style="--color: #b07d00">🎩 Alcalde</span>
+        <h2>Elegí la palabra mágica</h2>
+        <div class="opciones-palabra" id="opciones-palabra"></div>
+        <button type="button" class="boton fantasma" id="otras-palabras">🔄 Otras palabras</button>
+      </div>
+
+      <div class="vista" data-vista="confirmacion" hidden>
+        <span class="rol-pill" style="--color: #b07d00">🎩 Alcalde</span>
+        <p class="estado">La palabra mágica será</p>
+        <p class="palabra" id="palabra-confirmar"></p>
+        <button type="button" class="boton principal" id="usar-palabra">✓ Usar esta palabra</button>
+        <button type="button" class="boton fantasma" id="cambiar-palabra">← Elegir otra</button>
+      </div>
+
+      <div class="vista" data-vista="palabra" hidden>
+        <span class="rol-pill" id="palabra-para"></span>
+        <p class="estado">La palabra mágica es</p>
+        <p class="palabra" id="palabra-mostrar"></p>
+        <div class="barra"><div class="barra-relleno" id="palabra-barra"></div></div>
+      </div>
+    </section>
+
+    <!-- Día: el temporizador -->
+    <section id="pantalla-dia" class="pantalla dia" hidden>
+      <button type="button" class="salir" data-salir aria-label="Terminar partida">✕</button>
+      <p class="etiqueta">Tiempo para adivinar</p>
+      <div class="reloj" id="reloj-dia">4:00</div>
+      <p class="aviso-pausa" id="aviso-pausa" hidden>En pausa</p>
+      <button type="button" class="boton exito" id="adivinaron">🎉 ¡Adivinaron la palabra!</button>
+      <div class="fila">
+        <button type="button" class="boton secundario" id="pausa">⏸ Pausa</button>
+        <button type="button" class="boton secundario" id="sin-fichas">Sin fichas de Sí/No</button>
+      </div>
+      <div class="leyenda-fichas" aria-label="Fichas del alcalde">
+        <span>✓ Sí</span><span>✗ No</span><span>? Quizás</span><span>! ¡Cerca!</span><span>⊘ Muy muy lejos</span>
+      </div>
+    </section>
+
+    <!-- Final A: adivinaron, los lobos buscan al vidente -->
+    <section id="pantalla-caza" class="pantalla oscura final" hidden>
+      <button type="button" class="salir" data-salir aria-label="Terminar partida">✕</button>
+      <p class="etiqueta">¡Adivinaron! La palabra era</p>
+      <p class="palabra chica" id="caza-palabra"></p>
+      <h2 id="caza-titulo"></h2>
+
+      <div class="vista" data-vista="cuenta">
+        <div class="reloj" id="caza-reloj">15</div>
+        <p class="nota">Todos pueden hablar (¡y mentir!), pero nadie muestra su carta.</p>
+      </div>
+
+      <div class="vista" data-vista="decision" hidden>
+        <p class="estado" id="caza-pregunta"></p>
+        <button type="button" class="boton lobos" data-ganador="lobos">🐺 Sí, era el vidente: ganan los lobos</button>
+        <button type="button" class="boton aldea" data-ganador="aldea">🏡 No, no era: gana la aldea</button>
+      </div>
+
+      <button type="button" class="enlace" id="ups-no-adivinaron">Ups, en realidad no la adivinaron</button>
+    </section>
+
+    <!-- Final B: no adivinaron, debate y votación -->
+    <section id="pantalla-debate" class="pantalla oscura final" hidden>
+      <button type="button" class="salir" data-salir aria-label="Terminar partida">✕</button>
+      <h2 id="debate-titulo"></h2>
+      <p class="etiqueta">La palabra era</p>
+      <p class="palabra chica" id="debate-palabra"></p>
+
+      <div class="vista" data-vista="cuenta">
+        <p class="estado">¿Quién es hombre lobo? ¡Debatan!</p>
+        <div class="reloj" id="debate-reloj">1:00</div>
+        <p class="nota">El alcalde ya puede hablar. Pueden decir su rol (o mentir), pero nadie muestra su carta.</p>
+        <button type="button" class="boton secundario" id="votar-ya">Votar ahora</button>
+      </div>
+
+      <div class="vista" data-vista="votacion" hidden>
+        <p class="estado">Todos señalan a quien crean que es hombre lobo</p>
+        <div class="reloj" id="cuenta-voto"></div>
+      </div>
+
+      <div class="vista" data-vista="decision" hidden>
+        <p class="estado">El más votado da vuelta su carta (si hay empate, todos los empatados). ¿Alguno es hombre lobo?</p>
+        <p class="nota">Si cada jugador recibió un solo voto, ganan los lobos.</p>
+        <button type="button" class="boton aldea" data-ganador="aldea">🏡 Sí, encontraron un lobo: gana la aldea</button>
+        <button type="button" class="boton lobos" data-ganador="lobos">🐺 No: ganan los lobos</button>
+      </div>
+
+      <button type="button" class="enlace" id="ups-adivinaron">Ups, en realidad sí la adivinaron</button>
+    </section>
+
+    <!-- Resultado -->
+    <section id="pantalla-resultado" class="pantalla resultado" hidden>
+      <div class="icono-grande" id="resultado-icono"></div>
+      <h1 id="resultado-titulo"></h1>
+      <p class="estado">La palabra era <strong id="resultado-palabra"></strong></p>
+      <div class="marcador">
+        <div><span>🏡 Aldea</span><strong id="marcador-aldea">0</strong></div>
+        <div><span>🐺 Lobos</span><strong id="marcador-lobos">0</strong></div>
+      </div>
+      <button type="button" class="boton principal" id="otra-ronda">🔁 Otra ronda</button>
+      <button type="button" class="boton fantasma" id="cambiar-jugadores">Cambiar jugadores u opciones</button>
+      <button type="button" class="enlace" id="reiniciar-marcador">Reiniciar marcador</button>
+    </section>
+  </main>
+
+  <p class="subtitulo" id="subtitulo" aria-live="polite"></p>
+
+  <dialog id="reglas">
+    <div class="reglas-contenido">
+      <button type="button" class="salir" id="cerrar-reglas" aria-label="Cerrar">✕</button>
+      <h2>Cómo se juega</h2>
+      <p>La <strong>aldea</strong> tiene que adivinar la <strong>palabra mágica</strong> haciéndole preguntas de sí o no al alcalde. Los <strong>hombres lobo</strong> también la conocen y tratan de que no la adivinen… sin que los descubran.</p>
+
+      <h3>Roles</h3>
+      <ul>
+        <li>🎩 <strong>Alcalde</strong>: elige la palabra y responde con fichas. Además tiene un rol secreto (la carta del centro).</li>
+        <li>🔮 <strong>Vidente</strong> (aldea): conoce la palabra y ayuda con disimulo.</li>
+        <li>🐺 <strong>Hombre lobo</strong> (lobos): conoce la palabra y trata de despistar.</li>
+        <li>🧑‍🌾 <strong>Aldeano</strong> (aldea): no sabe nada. ¡A preguntar!</li>
+      </ul>
+
+      <h3>Cuántos lobos</h3>
+      <p>Hasta 6 jugadores: 1 · de 7 a 11: 2 · 12 o más: 3. Siempre se usa una carta más que jugadores.</p>
+
+      <h3>De día</h3>
+      <ul>
+        <li>Todos le hacen preguntas de sí o no al alcalde, de a una por vez.</li>
+        <li>El alcalde <strong>no habla ni señala</strong>: le da una ficha a quien preguntó (<strong>✓ Sí</strong>, <strong>✗ No</strong>, <strong>? Quizás</strong> o <strong>! ¡Cerca!</strong>) y no puede ignorar preguntas.</li>
+        <li>Si están muy perdidos, pone <strong>⊘ Muy muy lejos</strong> en el centro (no reemplaza la respuesta).</li>
+        <li>Para acertar hay que decir la palabra exacta: “¿Es <em>rana</em>?”. “¿Es un tipo de rana?” no cuenta.</li>
+        <li>Hay 36 fichas de Sí/No: si se terminan, se termina el día.</li>
+      </ul>
+
+      <h3>Si adivinan la palabra</h3>
+      <p>Los lobos muestran su carta y tienen <strong>15 segundos</strong> para señalar al vidente (si hay varios lobos, cada uno puede señalar a alguien distinto). Si aciertan, <strong>ganan los lobos</strong>; si no, <strong>gana la aldea</strong>. Todos pueden hablar y mentir, pero nadie muestra su carta.</p>
+
+      <h3>Si no la adivinan</h3>
+      <p>Hay <strong>1 minuto</strong> para debatir (el alcalde ya puede hablar). Después todos señalan a la vez a quien creen lobo (no a sí mismos). El más votado da vuelta su carta; si hay empate, todos los empatados. Si alguno es lobo, <strong>gana la aldea</strong>; si no, <strong>ganan los lobos</strong>. Si cada jugador recibió un solo voto, ganan los lobos.</p>
+
+      <h3>Casos especiales</h3>
+      <ul>
+        <li><strong>Alcalde lobo</strong>: quiere que no adivinen; puede despistar y hasta mentir con las fichas.</li>
+        <li><strong>Alcalde vidente</strong>: no tiene vidente que lo ayude, así que conviene una palabra un poco más fácil.</li>
+      </ul>
+    </div>
+  </dialog>
+</body>
+</html>

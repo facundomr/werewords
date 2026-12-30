@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Werewords casero · Cartas y fichas para imprimir</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>">
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      margin: 0;
+      background: #dcd8ea;
+      color: #1d1747;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .controles {
+      width: min(210mm, 100% - 24px);
+      margin: 24px auto;
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+      line-height: 1.45;
+    }
+
+    .controles h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    .controles .fila {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 24px;
+      margin: 14px 0;
+    }
+
+    .controles select {
+      font: inherit;
+      padding: 4px 6px;
+    }
+
+    .controles button {
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #2b2370;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .controles ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .resumen {
+      margin: 12px 0 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f1eefb;
+    }
+
+    /* Hojas A4: todo va en una grilla centrada para que los dorsos coincidan al imprimir doble faz. */
+    .hoja {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto 24px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+      break-after: page;
+    }
+
+    .hoja:last-child {
+      break-after: auto;
+    }
+
+    .hoja-nota {
+      position: absolute;
+      top: 6mm;
+      right: 0;
+      left: 0;
+      margin: 0;
+      color: #9a96ad;
+      font-size: 3mm;
+      text-align: center;
+    }
+
+    .grilla-cartas {
+      display: grid;
+      grid-template-columns: repeat(3, 63mm);
+      grid-template-rows: repeat(3, 88mm);
+    }
+
+    .celda {
+      width: 63mm;
+      height: 88mm;
+      outline: 0.25mm dashed #bdbdbd;
+      outline-offset: -0.125mm;
+    }
+
+    /* Frente de carta */
+    .carta {
+      padding: 2.5mm;
+    }
+
+    .carta-marco {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      border: 1.1mm solid var(--color);
+      border-radius: 3.5mm;
+      background: #fff;
+    }
+
+    .carta-nombre {
+      padding: 2.7mm 1mm 2.3mm;
+      background: var(--color);
+      color: #fff;
+      font: 700 5mm/1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.4mm;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .carta-arte {
+      flex: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .carta-arte span {
+      display: grid;
+      place-items: center;
+      width: 34mm;
+      height: 34mm;
+      border: 0.6mm solid color-mix(in srgb, var(--color) 45%, #fff);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--color) 15%, #fff);
+      font-size: 20mm;
+      line-height: 1;
+    }
+
+    .carta-texto {
+      margin: 0 3mm;
+      color: #333;
+      font-size: 2.75mm;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .carta-equipo {
+      align-self: center;
+      margin: 2.2mm 0 2.6mm;
+      padding: 0.9mm 2.6mm;
+      border: 0.3mm solid var(--color);
+      border-radius: 9mm;
+      color: var(--color);
+      font-size: 2.3mm;
+      font-weight: 800;
+      letter-spacing: 0.2mm;
+      text-transform: uppercase;
+    }
+
+    /* Dorso de carta */
+    .dorso {
+      --color: #2b2370;
+    }
+
+    .dorso .carta-marco {
+      align-items: center;
+      justify-content: center;
+      gap: 3.5mm;
+      background-color: #efeaff;
+      background-image:
+        radial-gradient(circle, #8f84d9 0.45mm, transparent 0.55mm),
+        radial-gradient(circle, #bcb3ee 0.3mm, transparent 0.4mm);
+      background-position: 0 0, 3mm 3mm;
+      background-size: 6mm 6mm;
+    }
+
+    .dorso-luna {
+      display: grid;
+      place-items: center;
+      width: 30mm;
+      height: 30mm;
+      border: 0.8mm solid #2b2370;
+      border-radius: 50%;
+      background: #fff;
+      font-size: 17mm;
+    }
+
+    .dorso-titulo {
+      padding: 1.6mm 3.2mm;
+      border-radius: 2mm;
+      background: #fff;
+      color: #2b2370;
+      font: 700 5mm/1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.6mm;
+      text-transform: uppercase;
+    }
+
+    /* Fichas */
+    .fichas-en-celda {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, 28mm);
+      grid-auto-rows: 28mm;
+      align-content: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .grilla-fichas {
+      display: grid;
+      grid-template-columns: repeat(6, 28mm);
+      grid-template-rows: repeat(6, 28mm);
+    }
+
+    .ficha {
+      display: grid;
+      place-items: center;
+      width: 28mm;
+      height: 28mm;
+      outline: 0.25mm dashed #bdbdbd;
+      outline-offset: -0.125mm;
+    }
+
+    .ficha-cara {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 23mm;
+      height: 23mm;
+      border: 0.9mm solid var(--color);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--color) 12%, #fff);
+      color: var(--color);
+    }
+
+    .ficha-simbolo {
+      font: 900 10mm/1 system-ui, sans-serif;
+    }
+
+    .ficha-texto {
+      margin-top: 0.6mm;
+      font: 800 2.2mm/1.1 system-ui, sans-serif;
+      letter-spacing: 0.15mm;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .controles {
+        display: none;
+      }
+
+      .hoja {
+        margin: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="controles">
+    <h1>🖨️ Cartas y fichas para imprimir</h1>
+    <div class="fila">
+      <label>Mazo para hasta <select id="max-jugadores"></select> jugadores</label>
+      <label><input type="checkbox" id="con-dorsos"> Agregar dorsos decorados (imprimir doble faz)</label>
+      <button type="button" id="imprimir">Imprimir</button>
+    </div>
+    <ul>
+      <li>Imprimí en <strong>A4 al 100 %</strong> (sin “ajustar a la página”), mejor en cartulina o papel grueso para que no se transparenten.</li>
+      <li>Recortá por las líneas punteadas.</li>
+      <li><strong>Fichas de Sí/No:</strong> cada una tiene ✓ de un lado y ✗ del otro. Imprimí esas dos hojas doble faz, o pegá la hoja “NO” detrás de la hoja “SÍ” (con voligoma, mirando a contraluz) antes de recortar.</li>
+      <li>Si agregás dorsos, imprimí todo doble faz. Sin dorsos, las cartas quedan con el dorso blanco y se ven todas iguales igual.</li>
+    </ul>
+    <p class="resumen" id="resumen"></p>
+  </section>
+
+  <div id="hojas"></div>
+
+  <script src="reglas.js"></script>
+  <script>
+    (() => {
+      const { ROLES, MIN_JUGADORES, MAX_JUGADORES, armarMazo } = window.REGLAS;
+
+      const CELDAS_POR_HOJA = 9;
+      const FICHAS_POR_CELDA = 6;
+      const FICHAS_SI_NO = 36;
+      const SI = { simbolo: "✓", texto: "Sí", color: "#2b8a3e" };
+      const NO = { simbolo: "✗", texto: "No", color: "#c92a2a" };
+      const ESPECIALES = [
+        ...Array(10).fill({ simbolo: "?", texto: "Quizás", color: "#1c64b5" }),
+        { simbolo: "!", texto: "¡Cerca!", color: "#d9480f" },
+        { simbolo: "⊘", texto: "Muy muy lejos", color: "#5f6670" },
+        { simbolo: "★", texto: "¡Correcto!", color: "#b07d00" },
+      ];
+
+      const selector = document.getElementById("max-jugadores");
+      const conDorsos = document.getElementById("con-dorsos");
+
+      for (let n = MIN_JUGADORES; n <= MAX_JUGADORES; n++) selector.add(new Option(n, n, false, n === 12));
+
+      const carta = ({ nombre, emoji, color, texto, equipo }) => `
+        <div class="celda carta" style="--color: ${color}">
+          <div class="carta-marco">
+            <div class="carta-nombre">${nombre}</div>
+            <div class="carta-arte"><span>${emoji}</span></div>
+            <p class="carta-texto">${texto}</p>
+            <div class="carta-equipo">${equipo}</div>
+          </div>
+        </div>`;
+
+      const dorso = `
+        <div class="celda carta dorso">
+          <div class="carta-marco">
+            <div class="dorso-luna">🌕</div>
+            <div class="dorso-titulo">Werewords</div>
+          </div>
+        </div>`;
+
+      const ficha = ({ simbolo, texto, color }) => `
+        <div class="ficha" style="--color: ${color}">
+          <div class="ficha-cara"><span class="ficha-simbolo">${simbolo}</span><span class="ficha-texto">${texto}</span></div>
+        </div>`;
+
+      const hoja = (contenido, nota = "") =>
+        `<section class="hoja">${nota && `<p class="hoja-nota">${nota}</p>`}${contenido}</section>`;
+
+      function pintar() {
+        const mazo = armarMazo(Number(selector.value));
+        const celdas = Object.entries(mazo).flatMap(([rol, cantidad]) => Array(cantidad).fill(carta(ROLES[rol])));
+        for (let i = 0; i < ESPECIALES.length; i += FICHAS_POR_CELDA) {
+          const grupo = ESPECIALES.slice(i, i + FICHAS_POR_CELDA).map(ficha).join("");
+          celdas.push(`<div class="celda"><div class="fichas-en-celda">${grupo}</div></div>`);
+        }
+
+        let html = "";
+        let hojasDeCartas = 0;
+        for (let i = 0; i < celdas.length; i += CELDAS_POR_HOJA) {
+          html += hoja(`<div class="grilla-cartas">${celdas.slice(i, i + CELDAS_POR_HOJA).join("")}</div>`);
+          if (conDorsos.checked) html += hoja(`<div class="grilla-cartas">${dorso.repeat(CELDAS_POR_HOJA)}</div>`);
+          hojasDeCartas++;
+        }
+        html += hoja(`<div class="grilla-fichas">${ficha(SI).repeat(FICHAS_SI_NO)}</div>`, "Fichas del alcalde · lado SÍ");
+        html += hoja(
+          `<div class="grilla-fichas">${ficha(NO).repeat(FICHAS_SI_NO)}</div>`,
+          "Fichas del alcalde · lado NO (va al dorso de la hoja SÍ)",
+        );
+        document.getElementById("hojas").innerHTML = html;
+
+        const totalCartas = Object.values(mazo).reduce((a, b) => a + b, 0);
+        const detalle = Object.entries(mazo)
+          .map(([rol, n]) => `${n} ${n === 1 ? ROLES[rol].nombre : ROLES[rol].plural}`)
+          .join(", ");
+        const hojas = conDorsos.checked ? `${hojasDeCartas} hojas doble faz de cartas` : `${hojasDeCartas} hojas de cartas`;
+        document.getElementById("resumen").innerHTML =
+          `<strong>${totalCartas} cartas</strong> (${detalle}) + ${ESPECIALES.length} fichas especiales + ${FICHAS_SI_NO} fichas de Sí/No. ` +
+          `En total: ${hojas} y 1 hoja doble faz de fichas.`;
+      }
+
+      selector.addEventListener("change", pintar);
+      conDorsos.addEventListener("change", pintar);
+      document.getElementById("imprimir").addEventListener("click", () => window.print());
+      pintar();
+    })();
+  </script>
+</body>
+</html>
