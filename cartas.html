@@ -185,42 +185,11 @@
       text-transform: uppercase;
     }
 
-    /* Dorso de carta */
-    .dorso {
-      --color: #2b2370;
-    }
-
-    .dorso .carta-marco {
-      align-items: center;
-      justify-content: center;
-      gap: 3.5mm;
-      background-color: #efeaff;
-      background-image:
-        radial-gradient(circle, #8f84d9 0.45mm, transparent 0.55mm),
-        radial-gradient(circle, #bcb3ee 0.3mm, transparent 0.4mm);
-      background-position: 0 0, 3mm 3mm;
-      background-size: 6mm 6mm;
-    }
-
-    .dorso-luna {
-      display: grid;
-      place-items: center;
-      width: 30mm;
-      height: 30mm;
-      border: 0.8mm solid #2b2370;
-      border-radius: 50%;
-      background: #fff;
-      font-size: 17mm;
-    }
-
-    .dorso-titulo {
-      padding: 1.6mm 3.2mm;
-      border-radius: 2mm;
-      background: #fff;
-      color: #2b2370;
-      font: 700 5mm/1 Georgia, "Times New Roman", serif;
-      letter-spacing: 0.6mm;
-      text-transform: uppercase;
+    /* Dorso: patrón a página completa */
+    .patron-dorso {
+      display: block;
+      width: 210mm;
+      height: 297mm;
     }
 
     /* Fichas */
@@ -294,14 +263,14 @@
     <h1>🖨️ Cartas y fichas para imprimir</h1>
     <div class="fila">
       <label>Mazo para hasta <select id="max-jugadores"></select> jugadores</label>
-      <label><input type="checkbox" id="con-dorsos"> Agregar dorsos decorados (imprimir doble faz)</label>
+      <label><input type="checkbox" id="con-dorsos" checked> Agregar dorsos para que no se transparenten (imprimir doble faz)</label>
       <button type="button" id="imprimir">Imprimir</button>
     </div>
     <ul>
       <li>Imprimí en <strong>A4 al 100 %</strong> (sin “ajustar a la página”), mejor en cartulina o papel grueso para que no se transparenten.</li>
       <li>Recortá por las líneas punteadas.</li>
       <li><strong>Fichas de Sí/No:</strong> cada una tiene ✓ de un lado y ✗ del otro. Imprimí esas dos hojas doble faz, o pegá la hoja “NO” detrás de la hoja “SÍ” (con voligoma, mirando a contraluz) antes de recortar.</li>
-      <li>Si agregás dorsos, imprimí todo doble faz. Sin dorsos, las cartas quedan con el dorso blanco y se ven todas iguales igual.</li>
+      <li><strong>Dorsos:</strong> después de cada hoja de cartas viene una hoja con un patrón oscuro para imprimir del otro lado, así el frente no se transparenta. Imprimí todo doble faz, o volvé a pasar las hojas de cartas por la impresora. No hace falta que coincida exacto con el frente: todas las cartas quedan con el mismo dorso.</li>
     </ul>
     <p class="resumen" id="resumen"></p>
   </section>
@@ -313,6 +282,10 @@
     (() => {
       const { ROLES, MIN_JUGADORES, MAX_JUGADORES, armarMazo } = window.REGLAS;
 
+      const ANCHO_HOJA = 210;
+      const ALTO_HOJA = 297;
+      const ANCHO_CARTA = 63;
+      const ALTO_CARTA = 88;
       const CELDAS_POR_HOJA = 9;
       const FICHAS_POR_CELDA = 6;
       const FICHAS_SI_NO = 36;
@@ -340,13 +313,48 @@
           </div>
         </div>`;
 
-      const dorso = `
-        <div class="celda carta dorso">
-          <div class="carta-marco">
-            <div class="dorso-luna">🌕</div>
-            <div class="dorso-titulo">Werewords</div>
-          </div>
-        </div>`;
+      // Cada carta mide justo 6 × 8 rombos y la grilla de rombos arranca en la esquina de las cartas:
+      // así todos los dorsos quedan iguales aunque al imprimir no coincidan con el frente.
+      function patronDorso() {
+        const ancho = ANCHO_CARTA / 6;
+        const alto = ALTO_CARTA / 8;
+        const origenX = (ANCHO_HOJA - 3 * ANCHO_CARTA) / 2;
+        const origenY = (ALTO_HOJA - 3 * ALTO_CARTA) / 2;
+        const rombos = [];
+        const puntos = [];
+        const estrellas = [];
+        const lunas = [];
+
+        for (let fila = Math.floor(-origenY / alto); origenY + fila * alto < ALTO_HOJA; fila++) {
+          for (let columna = Math.floor(-origenX / ancho); origenX + columna * ancho < ANCHO_HOJA; columna++) {
+            const x = origenX + columna * ancho;
+            const y = origenY + fila * alto;
+            const cx = x + ancho / 2;
+            const cy = y + alto / 2;
+            rombos.push(`M${cx} ${y}L${x + ancho} ${cy}L${cx} ${y + alto}L${x} ${cy}Z`);
+            puntos.push(`M${x - 0.5} ${y}a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0`);
+            if ((fila + columna) % 2 === 0) {
+              estrellas.push(
+                `M${cx} ${cy - 2.3}Q${cx + 0.35} ${cy - 0.35} ${cx + 1.8} ${cy}Q${cx + 0.35} ${cy + 0.35} ${cx} ${cy + 2.3}` +
+                  `Q${cx - 0.35} ${cy + 0.35} ${cx - 1.8} ${cy}Q${cx - 0.35} ${cy - 0.35} ${cx} ${cy - 2.3}Z`,
+              );
+            } else {
+              lunas.push(`M${cx + 1} ${cy - 2}A2 2 0 1 0 ${cx + 1} ${cy + 2}A2.6 2.6 0 0 1 ${cx + 1} ${cy - 2}Z`);
+            }
+          }
+        }
+
+        return `
+          <svg class="patron-dorso" viewBox="0 0 ${ANCHO_HOJA} ${ALTO_HOJA}" aria-hidden="true">
+            <rect width="${ANCHO_HOJA}" height="${ALTO_HOJA}" fill="#221b57"/>
+            <path d="${rombos.join("")}" fill="none" stroke="#3d3494" stroke-width="0.35"/>
+            <path d="${puntos.join("")}" fill="#7a6fd0"/>
+            <path d="${estrellas.join("")}" fill="#ece8ff"/>
+            <path d="${lunas.join("")}" fill="#f2cf6b"/>
+          </svg>`;
+      }
+
+      const dorso = patronDorso();
 
       const ficha = ({ simbolo, texto, color }) => `
         <div class="ficha" style="--color: ${color}">
@@ -368,7 +376,7 @@
         let hojasDeCartas = 0;
         for (let i = 0; i < celdas.length; i += CELDAS_POR_HOJA) {
           html += hoja(`<div class="grilla-cartas">${celdas.slice(i, i + CELDAS_POR_HOJA).join("")}</div>`);
-          if (conDorsos.checked) html += hoja(`<div class="grilla-cartas">${dorso.repeat(CELDAS_POR_HOJA)}</div>`);
+          if (conDorsos.checked) html += hoja(dorso);
           hojasDeCartas++;
         }
         html += hoja(`<div class="grilla-fichas">${ficha(SI).repeat(FICHAS_SI_NO)}</div>`, "Fichas del alcalde · lado SÍ");
@@ -382,7 +390,8 @@
         const detalle = Object.entries(mazo)
           .map(([rol, n]) => `${n} ${n === 1 ? ROLES[rol].nombre : ROLES[rol].plural}`)
           .join(", ");
-        const hojas = conDorsos.checked ? `${hojasDeCartas} hojas doble faz de cartas` : `${hojasDeCartas} hojas de cartas`;
+        const hojasCartas = `${hojasDeCartas} ${hojasDeCartas === 1 ? "hoja" : "hojas"}`;
+        const hojas = conDorsos.checked ? `${hojasCartas} doble faz de cartas` : `${hojasCartas} de cartas`;
         document.getElementById("resumen").innerHTML =
           `<strong>${totalCartas} cartas</strong> (${detalle}) + ${ESPECIALES.length} fichas especiales + ${FICHAS_SI_NO} fichas de Sí/No. ` +
           `En total: ${hojas} y 1 hoja doble faz de fichas.`;

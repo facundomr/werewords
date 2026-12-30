@@ -33,8 +33,8 @@ Así se ve en el navegador de un iPhone:
 
 ## Cartas y fichas
 
-- `cartas.pdf` está listo para imprimir en A4 al 100 %, con un mazo para hasta 12 jugadores.
-- `cartas.html` arma el mazo para otra cantidad de jugadores y suma dorsos decorados.
+- `cartas.pdf` está listo para imprimir en A4 al 100 % y a doble faz: trae un mazo para hasta 12 jugadores, con una hoja de dorso detrás de cada hoja de cartas para que no se transparenten. El dorso no necesita coincidir exacto con el frente.
+- `cartas.html` arma el mazo para otra cantidad de jugadores, con o sin dorsos.
 - Las fichas de Sí/No tienen ✓ de un lado y ✗ del otro: imprimí esa hoja a doble faz o pegá las dos caras antes de recortar.
 
 ## Para cambiar palabras o textos
