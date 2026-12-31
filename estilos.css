@@ -79,7 +79,7 @@ main {
 
 .pantalla {
   position: relative;
-  min-height: calc(100dvh - 76px);
+  min-height: calc(100dvh - max(20px, env(safe-area-inset-top)) - max(56px, calc(env(safe-area-inset-bottom) + 40px)));
   display: flex;
   flex-direction: column;
   gap: 16px;

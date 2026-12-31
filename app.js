@@ -184,6 +184,9 @@
 
   // ------------------------------------------------------------------ sonidos
 
+  // En iPhone, sin esto los pitidos no suenan si el celular está en silencio.
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
+
   const sonidos = (() => {
     let contexto = null;
     let ambiente = null;
@@ -735,4 +738,5 @@
 
   pintarInicio();
   mostrar("inicio");
+  navigator.serviceWorker?.register("sw.js").catch(() => {});
 })();

@@ -2,7 +2,7 @@
 
 Versión casera de [Werewords](https://werewords.com/) para jugar en familia, con las reglas oficiales: cartas de roles para imprimir y una app web que hace de narrador.
 
-La app calcula cuántos hombres lobo van según la cantidad de jugadores, narra la noche con voz, le propone palabras al alcalde y lleva el reloj del día, la caza del vidente, el debate y el marcador. No necesita internet ni instalar nada.
+La app calcula cuántos hombres lobo van según la cantidad de jugadores, narra la noche con voz, le propone palabras al alcalde y lleva el reloj del día, la caza del vidente, el debate y el marcador. Se juega desde <https://facundomr.github.io/werewords/> y se puede instalar en el celular para usarla sin internet.
 
 Así se ve en el navegador de un iPhone:
 
@@ -27,9 +27,18 @@ Así se ve en el navegador de un iPhone:
 ## Cómo jugar
 
 1. Imprimí las cartas y las fichas (ver abajo).
-2. Abrí `index.html` en el navegador: con doble clic alcanza. También podés servir la carpeta con `python3 -m http.server 8765` y entrar a <http://localhost:8765>.
+2. Abrí la app en el celular (ver abajo) o, en la compu, abrí `index.html` con doble clic. También podés servir la carpeta con `python3 -m http.server 8765` y entrar a <http://localhost:8765>.
 3. Elegí cuántos jugadores son y seguí las instrucciones para repartir.
 4. Dejá el dispositivo al alcance del alcalde, donde todos lo vean y lo escuchen, y seguí al narrador.
+
+## En el celular
+
+La app se instala como una aplicación más y después funciona sin internet:
+
+- **iPhone:** abrí <https://facundomr.github.io/werewords/> en Safari, tocá Compartir y después «Agregar a inicio».
+- **Android:** abrila en Chrome, tocá el menú ⋮ y después «Instalar app» o «Agregar a la pantalla principal».
+
+Abrila una vez desde el ícono con internet para que guarde todo, audios incluidos. Cuando hay cambios en el repositorio, el celular baja la versión nueva al abrir la app con conexión y la muestra la vez siguiente.
 
 ## Cartas y fichas
 
@@ -49,7 +58,7 @@ python3 -m venv .venv && .venv/bin/pip install edge-tts
 .venv/bin/python herramientas/generar_audios.py dia noche  # solo esos dos
 ```
 
-Los audios usan la voz neuronal argentina `es-AR-TomasNeural` de Microsoft Edge. Si tenés `ffmpeg`, el script además recorta el silencio del final.
+Los audios usan la voz neuronal argentina `es-AR-TomasNeural` de Microsoft Edge. Si tenés `ffmpeg`, el script además recorta el silencio del final. Después de cambiar audios, subí el número de `CACHE` en `sw.js` para que los celulares que ya tienen la app instalada los vuelvan a bajar enteros.
 
 ---
 
