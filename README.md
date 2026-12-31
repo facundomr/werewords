@@ -27,18 +27,52 @@ Así se ve en el navegador de un iPhone:
 ## Cómo jugar
 
 1. Imprimí las cartas y las fichas (ver abajo).
-2. Abrí la app en el celular (ver abajo) o, en la compu, abrí `index.html` con doble clic. También podés servir la carpeta con `python3 -m http.server 8765` y entrar a <http://localhost:8765>.
+2. Abrí la app: instalada en el celular ([ver abajo](#instalarla-en-el-celular)) o en <https://facundomr.github.io/werewords/> desde cualquier navegador. Si tenés la carpeta en la compu, también anda abriendo `index.html` con doble clic, o sirviéndola con `python3 -m http.server 8765` y entrando a <http://localhost:8765>.
 3. Elegí cuántos jugadores son y seguí las instrucciones para repartir.
 4. Dejá el dispositivo al alcance del alcalde, donde todos lo vean y lo escuchen, y seguí al narrador.
 
-## En el celular
+## Instalarla en el celular
 
-La app se instala como una aplicación más y después funciona sin internet:
+La app se instala como cualquier otra aplicación (es una PWA): queda con su ícono en la pantalla de inicio, se abre a pantalla completa y, después de abrirla una vez con internet, funciona sin conexión, con todos los audios del narrador. Ocupa alrededor de 1 MB.
 
-- **iPhone:** abrí <https://facundomr.github.io/werewords/> en Safari, tocá Compartir y después «Agregar a inicio».
-- **Android:** abrila en Chrome, tocá el menú ⋮ y después «Instalar app» o «Agregar a la pantalla principal».
+<img src="capturas/qr.png" width="150" alt="Código QR con el enlace a la app">
 
-Abrila una vez desde el ícono con internet para que guarde todo, audios incluidos. Cuando hay cambios en el repositorio, el celular baja la versión nueva al abrir la app con conexión y la muestra la vez siguiente.
+Para abrirla en el celular, escaneá este código con la cámara o entrá a <https://facundomr.github.io/werewords/>.
+
+### iPhone o iPad
+
+1. Abrí el enlace en **Safari**.
+2. Tocá el botón **Compartir** (el cuadrado con una flecha hacia arriba). En las versiones nuevas de iOS está dentro del botón **···** de la barra de direcciones.
+3. Elegí **«Agregar a inicio»**, que puede estar más abajo en la lista. Si aparece **«Abrir como app web»**, dejalo activado, y tocá **Agregar**.
+4. Abrí la app **desde el ícono nuevo**, con internet, y esperá unos segundos: ahí guarda todo en el teléfono.
+
+El último paso tiene que ser desde el ícono porque en el iPhone la app instalada guarda sus cosas aparte de Safari: lo que se bajó en Safari no le sirve. Por lo mismo, el marcador y las palabras ya usadas de Safari no pasan a la app instalada.
+
+Desde iOS 16.4 también se puede instalar desde Chrome o Edge, con el botón Compartir de esos navegadores.
+
+### Android
+
+1. Abrí el enlace en **Chrome**.
+2. Tocá el menú **⋮** y elegí **«Instalar app»** o **«Agregar a la pantalla principal»**. A veces Chrome ofrece instalarla solo, con un aviso en la parte de abajo.
+3. Confirmá con **Instalar**: la app aparece junto a las demás aplicaciones.
+4. Abrila una vez con internet para asegurarte de que guardó todo.
+
+En Samsung Internet, Firefox y otros navegadores la opción también está en el menú, con un nombre parecido: «Agregar a pantalla de inicio» o «Instalar».
+
+### En la compu
+
+No hace falta instalarla: alcanza con abrir el enlace. Si la querés como aplicación, Chrome y Edge muestran un ícono para instalarla en la barra de direcciones, y Safari en la Mac permite agregarla al Dock desde el menú Archivo.
+
+### Actualizaciones
+
+Cuando hay cambios en el repositorio, la app baja la versión nueva sola la próxima vez que la abrís con internet, y la muestra a partir de la vez siguiente. Para verla enseguida, cerrala del todo (deslizándola hacia arriba en el selector de apps) y volvé a abrirla.
+
+### Si algo no anda
+
+- **No abre sin internet:** abrila desde el ícono con conexión, esperá unos segundos y volvé a probar en modo avión.
+- **No se escucha:** subí el volumen. Si el celular está en silencio y no suenan los pitidos, sacalo del modo silencio.
+- **Se apaga la pantalla en medio de la partida:** la app pide que quede encendida, pero no todos los celulares lo respetan. Subí el tiempo de bloqueo automático en los ajustes del celular.
+- **Para desinstalarla:** mantené apretado el ícono y eliminala como cualquier otra app.
 
 ## Cartas y fichas
 
